@@ -33,15 +33,17 @@ require_once(__DIR__ . '/reportlib.php');
 // Get parameters.
 if (!$cmid = optional_param('cmid', 0, PARAM_INT)) {
     $cmid = required_param('id', PARAM_INT);
-    // Some internal moodle functions (e.g. question_edit_setup()) require the cmid to be found in $_xxx['cmid'],
-    // but moodle allows to view a mod page with parameter id in place of cmid.
-    $_GET['cmid'] = $cmid;
 }
 [$module, $cm] = get_module_from_cmid($cmid);
 $course = get_course($cm->course);
 require_login($course, false, $cm);
 $report = new mod_studentquiz_report($course, $cm);
 $context = $report->get_context();
+
+// Reject explicit group=0 URLs when group mode is active since 'All participants' is hidden.
+if (optional_param('group', -1, PARAM_INT) === 0 && $report->get_group_id() > 0) {
+    redirect(new moodle_url('/mod/studentquiz/view.php', ['id' => $cmid, 'group' => $report->get_group_id()]));
+}
 
 $studentquiz = mod_studentquiz_load_studentquiz($cmid, $context->id);
 
@@ -54,39 +56,47 @@ $view = new mod_studentquiz_view($course, $context, $cm, $studentquiz, $USER->id
 $baseurl = $view->get_questionbank()->base_url();
 
 // Redirect if we have received valid data.
-// Usually we should use submitted_data(), but since we have two forms merged and exchanging their values
-// using GET params, we can't use that.
-if (!empty($_GET)) {
-    if (optional_param('startquiz', null, PARAM_BOOL)) {
-        require_sesskey();
-        if ($ids = mod_studentquiz_helper_get_ids_by_raw_submit(fix_utf8($_GET))) {
-            if ($attempt = mod_studentquiz_generate_attempt($ids, $studentquiz, $USER->id)) {
-                $questionusage = question_engine::load_questions_usage_by_activity($attempt->questionusageid);
-                $baseurl->remove_params('startquiz');
-                foreach ($ids as $id) {
-                    $baseurl->remove_params('q' . $id);
-                }
-                redirect(new moodle_url('/mod/studentquiz/attempt.php',
-                    ['cmid' => $cmid, 'id' => $attempt->id, 'slot' => $questionusage->get_first_question_number(),
-                        'returnurl' => $baseurl->out_as_local_url(false)]));
-            }
+if (optional_param('startquiz', null, PARAM_BOOL)) {
+    require_sesskey();
+    $rawdata = data_submitted();
+    if ($rawdata && ($ids = mod_studentquiz_helper_get_ids_by_raw_submit((array)$rawdata))) {
+        if ($attempt = mod_studentquiz_generate_attempt($ids, $studentquiz, $USER->id)) {
+            $questionusage = question_engine::load_questions_usage_by_activity($attempt->questionusageid);
+            $baseurl->remove_params('startquiz');
+            redirect(
+                new moodle_url(
+                    '/mod/studentquiz/attempt.php',
+                    [
+                        'cmid' => $cmid,
+                        'id' => $attempt->id,
+                        'slot' => $questionusage->get_first_question_number(),
+                        'returnurl' => $baseurl->out_as_local_url(false),
+                    ]
+                )
+            );
         }
-        // Redirect to overview to clear submit.
-        redirect(new moodle_url('view.php', array('id' => $cmid)),
-                get_string('no_questions_selected_message', 'studentquiz'),
-                null, \core\output\notification::NOTIFY_WARNING);
     }
-    if (!optional_param('qperpage', utils::DEFAULT_QUESTIONS_PER_PAGE, PARAM_INT)) {
-        // Invalid page size param in the URL.
-        redirect(new \moodle_url('view.php', ['id' => $cmid]),
-            get_string('pagesize_invalid_input', 'studentquiz'),
-            null, \core\output\notification::NOTIFY_ERROR);
-    }
-    // In Moodle 4.3, we have a filter param after we move the questions, but in SQ, we don't use that, so remove the filter param.
-    if ($filter = optional_param('filter', 0, PARAM_RAW)) {
-        $baseurl->remove_params('filter');
-        redirect($baseurl);
-    }
+    // Redirect to overview to clear submit.
+    redirect(
+        new moodle_url('view.php', ['id' => $cmid]),
+        get_string('no_questions_selected_message', 'studentquiz'),
+        null,
+        \core\output\notification::NOTIFY_WARNING
+    );
+}
+if (!optional_param('qperpage', utils::DEFAULT_QUESTIONS_PER_PAGE, PARAM_INT)) {
+    // Invalid page size param in the URL.
+    redirect(
+        new \moodle_url('view.php', ['id' => $cmid]),
+        get_string('pagesize_invalid_input', 'studentquiz'),
+        null,
+        \core\output\notification::NOTIFY_ERROR
+    );
+}
+// In Moodle 4.3, we have a filter param after we move the questions, but in SQ, we don't use that, so remove the filter param.
+if ($filter = optional_param('filter', 0, PARAM_RAW)) {
+    $baseurl->remove_params('filter');
+    redirect($baseurl);
 }
 
 $renderer = $PAGE->get_renderer('mod_studentquiz', 'overview');
@@ -95,14 +105,23 @@ $renderer = $PAGE->get_renderer('mod_studentquiz', 'overview');
 if ((optional_param('approveselected', false, PARAM_BOOL) || optional_param('deleteselected', false, PARAM_BOOL)) &&
         !optional_param('confirm', '', PARAM_ALPHANUM) ||
         optional_param('move', false, PARAM_BOOL)) {
-    if (!mod_studentquiz_helper_get_ids_by_raw_submit($_REQUEST)) {
+    $rawdata = data_submitted();
+    if (!$rawdata || !mod_studentquiz_helper_get_ids_by_raw_submit((array)$rawdata)) {
         $baseurl->remove_params('deleteselected', 'approveselected', 'move');
-        redirect($baseurl, get_string('noquestionsselectedtodoaction', 'studentquiz'),
-            null, \core\output\notification::NOTIFY_WARNING);
+        redirect(
+            $baseurl,
+            get_string('noquestionsselectedtodoaction', 'studentquiz'),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
     }
     if (!has_capability('mod/studentquiz:changestate', $PAGE->context) && optional_param('approveselected', false, PARAM_BOOL)) {
-        redirect(new moodle_url('view.php', array('id' => $cmid)), get_string('nopermissions', 'error',
-            get_string('studentquiz:changestate', 'studentquiz')), null, \core\output\notification::NOTIFY_WARNING);
+        redirect(
+            new moodle_url('view.php', ['id' => $cmid]),
+            get_string('nopermissions', 'error', get_string('studentquiz:changestate', 'studentquiz')),
+            null,
+            \core\output\notification::NOTIFY_WARNING
+        );
     }
 }
 

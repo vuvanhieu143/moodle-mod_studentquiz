@@ -90,6 +90,10 @@ final class bank_view_test extends \advanced_testcase {
      * @var studentquiz generator
      */
     private $studentquizgenerator;
+    /**
+     * @var array Accumulated simulated GET filter parameters for mock_submit.
+     */
+    private $filterdata = [];
 
     /**
      * Run questionbank.
@@ -139,6 +143,7 @@ final class bank_view_test extends \advanced_testcase {
      */
     protected function setUp(): void {
         global $DB;
+        $this->filterdata = [];
         $user = $this->getDataGenerator()->create_user();
         $this->course = $this->getDataGenerator()->create_course();
         $studentrole = $DB->get_record('role', array('shortname' => 'student'));
@@ -290,6 +295,98 @@ final class bank_view_test extends \advanced_testcase {
     }
 
     /**
+     * Test that the filter form renders natively with HTTP GET and preserves valid filter URL parameters.
+     *
+     * @covers \mod_studentquiz_question_bank_filter_form::get_filter_url_params
+     * @covers \mod_studentquiz\question\bank\studentquiz_bank_view
+     */
+    public function test_filter_form_get_method_and_url_params(): void {
+        $this->resetAfterTest();
+
+        $this->set_filter(QUESTION_NAME_FILTER, 'Question 1');
+        $this->set_filter(QUESTION_NAME_OP_FILTER, '0');
+        // Advanced filters in the same group are OR'd together, so use a future date that matches no questions
+        // while still exercising date-selector array flattening on base_url().
+        $this->set_filter('timecreated_sdt', [
+            'day' => '1',
+            'month' => '1',
+            'year' => '2040',
+            'enabled' => '1',
+        ]);
+        // Non-filter request parameters must never leak onto base_url().
+        $this->set_filter('q999', '1');
+        $this->set_filter('changepagesize', '1');
+        $this->set_filter('unexpectedparam', 'ignored');
+
+        $questionbank = $this->run_questionbank();
+        ob_start();
+        $this->displayqb($questionbank);
+        $html = ob_get_clean();
+
+        $this->assertStringContainsString('method="get"', $html);
+        $this->assertEquals(11, count($questionbank->get_questions()));
+
+        $baseurl = $questionbank->base_url();
+        $this->assertEquals('Question 1', $baseurl->get_param(QUESTION_NAME_FILTER));
+        $this->assertEquals('0', $baseurl->get_param(QUESTION_NAME_OP_FILTER));
+        $this->assertEquals('1', $baseurl->get_param('timecreated_sdt[day]'));
+        $this->assertEquals('1', $baseurl->get_param('timecreated_sdt[month]'));
+        $this->assertEquals('2040', $baseurl->get_param('timecreated_sdt[year]'));
+        $this->assertEquals('1', $baseurl->get_param('timecreated_sdt[enabled]'));
+        $this->assertEquals('1', $baseurl->get_param('_qf__mod_studentquiz_question_bank_filter_form'));
+        $this->assertNull($baseurl->get_param('q999'));
+        $this->assertNull($baseurl->get_param('changepagesize'));
+        $this->assertNull($baseurl->get_param('unexpectedparam'));
+        $this->assertNull($baseurl->get_param('timecreated_edt'));
+    }
+
+    /**
+     * Test that submitting a filter without enabling date filters omits empty date params so subsequent
+     * requests (such as clicking a sort link) do not pass empty strings to date_selector.
+     *
+     * @covers \mod_studentquiz_question_bank_filter_form::get_filter_url_params
+     */
+    public function test_filter_without_date_selector_omits_empty_date_params(): void {
+        $this->resetAfterTest();
+
+        $this->set_filter('only_new_state', '1');
+        // Simulate browser submitting empty text filter pairs alongside the fast filter.
+        $this->set_filter('tagarray_op', '0');
+        $this->set_filter('tagarray', '');
+        $questionbank = $this->run_questionbank();
+        $baseurl = $questionbank->base_url();
+
+        $this->assertEquals('1', $baseurl->get_param('only_new_state'));
+        $this->assertEquals('0', $baseurl->get_param('tagarray_op'));
+        $this->assertEquals('', $baseurl->get_param('tagarray'));
+        $this->assertNull($baseurl->get_param('timecreated_sdt'));
+        $this->assertNull($baseurl->get_param('timecreated_edt'));
+
+        // Simulate following a link built from base_url() (e.g. column sort) and re-initializing the form.
+        \mod_studentquiz_question_bank_filter_form::mock_submit($baseurl->params(), [], 'get');
+        $secondbank = $this->run_questionbank();
+        $this->assertEquals('1', $secondbank->base_url()->get_param('only_new_state'));
+    }
+
+    /**
+     * Test that invalid numeric filter submissions fail validation and do not pollute base_url().
+     *
+     * @covers \mod_studentquiz_question_bank_filter_form::get_filter_url_params
+     */
+    public function test_invalid_filter_submission_not_added_to_baseurl(): void {
+        $this->resetAfterTest();
+
+        $this->set_filter(QUESTION_RATE_FILTER, 'notanumber');
+        $this->set_filter(QUESTION_RATE_OP_FILTER, '0');
+
+        $questionbank = $this->run_questionbank();
+        $baseurl = $questionbank->base_url();
+
+        $this->assertNull($baseurl->get_param(QUESTION_RATE_FILTER));
+        $this->assertNull($baseurl->get_param('_qf__mod_studentquiz_question_bank_filter_form'));
+    }
+
+    /**
      * Display question bank
      * @param studentquiz_bank_view $questionbank
      * @param int $qpage
@@ -313,17 +410,14 @@ final class bank_view_test extends \advanced_testcase {
     }
 
     /**
-     * Set questionbank filter
+     * Set questionbank filter using Moodle's moodleform::mock_submit() API.
+     *
      * @param string $which
      * @param mixed $value
      */
     protected function set_filter($which, $value) {
-        // Usually we set POST for a form, but since we have two forms merged and exchanging their values
-        // using GET params, we can't use that.
-        $_GET[$which] = $value;
-        $_GET["submitbutton"] = "Filter";
-        // Session key is required, otherwise it won't try to load and filter POSTed data.
-        $_GET["_qf__mod_studentquiz_question_bank_filter_form"] = "1";
-        $_GET["sesskey"] = sesskey();
+        $this->filterdata[$which] = $value;
+        $this->filterdata['submitbutton'] = 'Filter';
+        \mod_studentquiz_question_bank_filter_form::mock_submit($this->filterdata, [], 'get');
     }
 }

@@ -123,3 +123,19 @@ Feature: Filtering in Studentquiz view.
     And I press "id_submitbutton"
     And I should see "Test question 1"
     And I should not see "Test question 2"
+
+  @javascript
+  Scenario: Active text filter persists across sorting and quiz abort
+    When I am on the "StudentQuiz Test 1" "mod_studentquiz > View" page logged in as "admin"
+    And I click on "Show more..." "link"
+    And I set the field "id_name" to "Test question 1"
+    And I press "id_submitbutton"
+    Then I should see "Test question 1"
+    And I should not see "Test question 2"
+    And I click on "Sort by Question ascending" "link"
+    And I should see "Test question 1"
+    And I should not see "Test question 2"
+    And I click on "Start Quiz" "button"
+    And I press "Abort"
+    And I should see "Test question 1"
+    And I should not see "Test question 2"

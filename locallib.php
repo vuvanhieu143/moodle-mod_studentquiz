@@ -658,16 +658,16 @@ function mod_studentquiz_reportrank_viewed($cmid, $context) {
 }
 
 /**
- * Helper to get ids from prefexed ids in raw submit data
+ * Helper to get question ids from prefixed q{id} keys in submitted form data.
  *
- * @param array $rawdata from REQUEST
- * @return array
+ * @param array|false $rawdata Submitted form data.
+ * @return array List of numeric question id strings.
  */
 function mod_studentquiz_helper_get_ids_by_raw_submit($rawdata) {
-    if (!isset($rawdata)&& empty($rawdata)) {
-        return false;
+    if (empty($rawdata) || !is_array($rawdata)) {
+        return [];
     }
-    $ids = array();
+    $ids = [];
     foreach ($rawdata as $key => $value) {
         if (preg_match('!^q([0-9]+)$!', $key, $matches)) {
             $ids[] = $matches[1];

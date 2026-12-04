@@ -120,16 +120,20 @@ class studentquiz_bank_view extends \core_question\local\bank\view {
      * @param mod_studentquiz_report $report
      */
     public function __construct($contexts, $pageurl, $course, $cm, $studentquiz, $pagevars, $report) {
-        $this->set_filter_post_data();
         global $USER, $PAGE;
         $this->studentquiz = $studentquiz;
         $this->userid = $USER->id;
         $this->report = $report;
-        parent::__construct($contexts, $pageurl, $course, $cm, $pagevars);
+        $this->cm = $cm;
+        $this->pagevars = $pagevars;
 
         $this->set_filter_form_fields($this->is_anonymized());
         $this->initialize_filter_form($pageurl);
-        $currentgroup = groups_get_activity_group($cm, true);
+        $pageurl->params($this->filterform->get_filter_url_params());
+
+        parent::__construct($contexts, $pageurl, $course, $cm, $pagevars);
+
+        $currentgroup = groups_get_activity_group($cm, false);
         $this->currentgroupjoinsql = utils::groups_get_questions_joins($currentgroup, 'sqq.groupid');
         // Init search conditions with filterform state.
         $categorycondition = new category_condition($this);
@@ -152,9 +156,7 @@ class studentquiz_bank_view extends \core_question\local\bank\view {
         $questions = $this->load_questions();
         $this->questions = $questions;
         if ($this->totalnumber || $this->isfilteractive) {
-            // We're unable to force the filter form to submit with get method. We have 2 forms on the page
-            // which need to interact with each other, so forcing method as get here.
-            $output .= str_replace('method="post"', 'method="get"', $this->renderer->render_filter_form($this->filterform));
+            $output .= $this->renderer->render_filter_form($this->filterform);
         }
         echo $output;
         if ($this->totalnumber > 0) {
@@ -532,18 +534,10 @@ class studentquiz_bank_view extends \core_question\local\bank\view {
         $this->fields[] = $advancedgroups;
     }
 
-     /**
-      * Set data for filter recognition
-      * We have two forms in the view.php page which need to interact with each other. All params are sent through GET,
-      * but the moodle filter form can only process POST, so we need to copy them there.
-      */
-    private function set_filter_post_data() {
-        $_POST = $_GET;
-    }
-
     /**
-     * Initialize filter form
-     * @param moodle_url $pageurl
+     * Initialize filter form.
+     *
+     * @param \moodle_url $pageurl
      */
     private function initialize_filter_form($pageurl) {
         $this->isfilteractive = false;
@@ -559,7 +553,8 @@ class studentquiz_bank_view extends \core_question\local\bank\view {
         $this->filterform = new \mod_studentquiz_question_bank_filter_form(
             $this->fields,
             $pageurl->out(false),
-            array_merge(['cmid' => $this->cm->id], $this->pagevars)
+            array_merge(['cmid' => $this->cm->id], $this->pagevars),
+            'get'
         );
     }
 

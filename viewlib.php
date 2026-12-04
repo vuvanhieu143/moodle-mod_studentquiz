@@ -124,25 +124,55 @@ class mod_studentquiz_view {
      * Loads the question custom bank view.
      */
     private function load_questionbank() {
-        global $CFG;
-        $_POST['cat'] = $this->get_category_id() . ',' . $this->get_context_id();
-        $params = $_GET;
-        // Get edit question link setup.
-        list($thispageurl, $contexts, $cmid, $cm, $module, $pagevars)
-            = question_edit_setup('questions', '/mod/studentquiz/view.php');
+        global $PAGE;
+
+        $editparams = [
+            'cmid' => $this->cm->id,
+            'cat' => $this->get_category_id() . ',' . $this->get_context_id(),
+            'qpage' => optional_param('qpage', null, PARAM_INT),
+            'category' => optional_param('category', null, PARAM_SEQUENCE),
+            'qperpage' => optional_param('qperpage', null, PARAM_INT),
+            'filter' => optional_param('filter', null, PARAM_RAW),
+            'cpage' => optional_param('cpage', null, PARAM_INT),
+            'sortdata' => optional_param_array('sortdata', [], PARAM_INT),
+        ];
+
+        $PAGE->set_pagelayout('admin');
+
+        // Build question bank edit resources directly without mutating request superglobals.
+        [$thispageurl, $contexts, $cmid, $cm, $module, $pagevars]
+            = question_build_edit_resources('questions', '/mod/studentquiz/view.php', $editparams);
         $pagevars['qperpage'] = optional_param('qperpage', \mod_studentquiz\utils::DEFAULT_QUESTIONS_PER_PAGE, PARAM_INT);
         $pagevars['showall'] = optional_param('showall', false, PARAM_BOOL);
         $pagevars['cat'] = $this->get_category_id() . ',' . $this->get_context_id();
-        $this->pageurl = new moodle_url($thispageurl);
-        foreach ($params as $key => $value) {
-            if ($key === 'sortdata') {
-                continue;
-            }
-            if ($key == 'timecreated_sdt' || $key == 'timecreated_edt') {
-                $value = http_build_query($value);
-            }
-            $thispageurl->param($key, $value);
+        if ($pagevars['showall']) {
+            $thispageurl->param('showall', 1);
         }
+        $this->pageurl = new moodle_url($thispageurl);
+        $this->qbpagevar = $pagevars;
+
+        if (utils::moodle_version_is("<=", "42")) {
+            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view_pre_43(
+                $contexts,
+                $thispageurl,
+                $this->course,
+                $this->cm,
+                $this->studentquiz,
+                $pagevars,
+                $this->report
+            );
+        } else {
+            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view(
+                $contexts,
+                $thispageurl,
+                $this->course,
+                $this->cm,
+                $this->studentquiz,
+                $pagevars,
+                $this->report
+            );
+        }
+
         // Trigger notification if user got returned from the question edit form.
         // TODO: Shouldn't this be somewhere outside of load_questionbank(), as this is clearly not relevant for showing the
         // question bank?
@@ -158,24 +188,6 @@ class mod_studentquiz_view {
             $thispageurl->remove_params('lastchanged');
             redirect($thispageurl);
         }
-
-        // Remove qids when the form is submitted page size.
-        if ($changepagesize = optional_param('changepagesize', 0, PARAM_INT) && confirm_sesskey()) {
-            $rawquestionids = mod_studentquiz_helper_get_ids_by_raw_submit($_REQUEST);
-            foreach ($rawquestionids as $id) {
-                $thispageurl->remove_params('q' . $id);
-            }
-            $thispageurl->remove_params('changepagesize');
-        }
-        $this->qbpagevar = array_merge($pagevars, $params);
-        if (utils::moodle_version_is("<=", "42")) {
-            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view_pre_43(
-                $contexts, $thispageurl, $this->course, $this->cm, $this->studentquiz, $pagevars, $this->report);
-        } else {
-            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view(
-                $contexts, $thispageurl, $this->course, $this->cm, $this->studentquiz, $pagevars, $this->report);
-        }
-
     }
 
     /**

@@ -88,9 +88,9 @@ Feature: Students can create questions and practice in separate groups.
 
     And I set the field "Separate groups" to "Group 2"
     And I wait until the page is ready
+    And I should see "Question of Student 3"
     And I should not see "Question of Student 1"
     And I should not see "Question of Student 2"
-    And I should see "Question of Student 3"
     And I should see "0" in the ".stat.last-attempt-correct" "css_element"
     And I should see "0" in the ".stat.last-attempt-incorrect" "css_element"
     And I should see "1" in the ".stat.never-answered" "css_element"
@@ -157,3 +157,13 @@ Feature: Students can create questions and practice in separate groups.
     And I press "Add comment"
     And I wait until ".studentquiz-comment-item:nth-child(1)" "css_element" exists
     Then I should see "Comment 1" in the ".studentquiz-comment-item:nth-child(1) .studentquiz-comment-text" "css_element"
+
+  @javascript
+  Scenario: Explicit group=0 URLs on view, statistics, and ranking redirect to the first allowed group
+    Given I log in as "teacher"
+    When I am on the "StudentQuiz 1" "mod_studentquiz > View with group 0" page
+    Then the field "Separate groups" matches value "Group 1"
+    And I am on the "StudentQuiz 1" "mod_studentquiz > Statistics with group 0" page
+    And I should see "Separate groups: Group 1"
+    And I am on the "StudentQuiz 1" "mod_studentquiz > Ranking with group 0" page
+    And I should see "Separate groups: Group 1"

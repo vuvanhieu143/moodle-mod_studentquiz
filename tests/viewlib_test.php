@@ -56,9 +56,6 @@ final class viewlib_test extends \advanced_testcase {
         $this->cm = get_coursemodule_from_id('studentquiz', $studentquiz->cmid);
         $context = \context_module::instance($this->cm->id);
 
-        // Some internal moodle functions (e.g. question_edit_setup()) require the cmid to be found in $_xxx['cmid'].
-        $_GET['cmid'] = $this->cm->id;
-
         // Satisfy codechecker: $course $cm $studentquiz $userid.
         $report = new \mod_studentquiz_report($course, $this->cm);
         $this->viewlib = new \mod_studentquiz_view($course, $context, $this->cm,
@@ -127,6 +124,25 @@ final class viewlib_test extends \advanced_testcase {
      * get_title()
      * get_questionbank()
      */
+
+    /**
+     * Test that page URL and question bank pagevars initialize cleanly without superglobal state.
+     *
+     * @covers \mod_studentquiz_view::get_pageurl
+     * @covers \mod_studentquiz_view::get_qb_pagevar
+     */
+    public function test_get_pageurl_and_qb_pagevar(): void {
+        $pageurl = $this->viewlib->get_pageurl();
+        $expectedcat = $this->viewlib->get_category_id() . ',' . $this->viewlib->get_context_id();
+
+        $this->assertEquals($this->cm->id, (int)$pageurl->get_param('cmid'));
+        $this->assertEquals($expectedcat, $pageurl->get_param('cat'));
+
+        $pagevars = $this->viewlib->get_qb_pagevar();
+        $this->assertEquals($expectedcat, $pagevars['cat']);
+        $this->assertEquals(utils::DEFAULT_QUESTIONS_PER_PAGE, $pagevars['qperpage']);
+        $this->assertFalse($pagevars['showall']);
+    }
 
     public function test_get_standard_quiz_setup() {
 

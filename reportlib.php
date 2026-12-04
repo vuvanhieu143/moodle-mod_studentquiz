@@ -200,7 +200,7 @@ class mod_studentquiz_report {
         $this->availablequestions = mod_studentquiz_count_questions($this->cm->id);
 
         \mod_studentquiz\utils::set_default_group($this->cm);
-        $this->groupid = groups_get_activity_group($this->cm, true);
+        $this->groupid = groups_get_activity_group($this->cm, false);
 
         // Check to see if any roles setup has been changed since we last synced the capabilities.
         \mod_studentquiz\access\context_override::ensure_permissions_are_right($this->context);
@@ -212,6 +212,15 @@ class mod_studentquiz_report {
      */
     public function get_user_id() {
         return $this->userid;
+    }
+
+    /**
+     * Get the active group id for this report.
+     *
+     * @return int|false Group id, or false if groups are not used.
+     */
+    public function get_group_id(): int|false {
+        return $this->groupid;
     }
 
     /**

@@ -252,4 +252,36 @@ final class report_test extends \advanced_testcase {
         $this->assertEquals(1, $q2stats->attempts);
         $this->assertEquals(0, $q2stats->correctattempts);
     }
+
+    /**
+     * Test that get_group_id returns false when groups are disabled and returns the active group id
+     * when separate groups mode is enabled.
+     *
+     * @covers \mod_studentquiz_report::get_group_id
+     */
+    public function test_get_group_id(): void {
+        global $SESSION;
+
+        // Default activity uses NOGROUPS.
+        $this->assertFalse($this->report->get_group_id());
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $group1 = $generator->create_group(['courseid' => $course->id, 'name' => 'Group 1']);
+        $group2 = $generator->create_group(['courseid' => $course->id, 'name' => 'Group 2']);
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $sq = $generator->create_module('studentquiz', [
+            'course' => $course->id,
+            'groupmode' => SEPARATEGROUPS,
+        ]);
+        $cm = get_coursemodule_from_id('studentquiz', $sq->cmid);
+        $this->setUser($teacher);
+
+        $report = new \mod_studentquiz_report($course, $cm);
+        $this->assertEquals($group1->id, $report->get_group_id());
+
+        $SESSION->activegroup[$course->id]['aag'][$cm->groupingid] = $group2->id;
+        $report = new \mod_studentquiz_report($course, $cm);
+        $this->assertEquals($group2->id, $report->get_group_id());
+    }
 }

@@ -221,3 +221,20 @@ Feature: Question states and visibility
     And the "menustatetype" select box should not contain "Disapproved"
     And the "menustatetype" select box should not contain "Approved"
     And the "menustatetype" select box should not contain "Hidden"
+
+  @javascript
+  Scenario: Teacher can bulk change the state of multiple selected questions
+    Given the following "questions" exist:
+      | questioncategory               | qtype     | name            | questiontext          |
+      | Default for StudentQuiz Test 2 | truefalse | Bulk question 1 | Answer the question 1 |
+      | Default for StudentQuiz Test 2 | truefalse | Bulk question 2 | Answer the question 2 |
+    When I am on the "StudentQuiz Test 2" "mod_studentquiz > View" page logged in as "admin"
+    And I click on "Change state" "button"
+    And I should see "Bulk question 1"
+    And I should see "Bulk question 2"
+    And I set the field "statetype" to "Approved"
+    And I click on "Change state" "button"
+    Then I click on "Approved" "link"
+    And I press "id_submitbutton"
+    And I should see "Bulk question 1"
+    And I should see "Bulk question 2"

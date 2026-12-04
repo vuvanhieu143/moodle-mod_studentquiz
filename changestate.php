@@ -62,7 +62,7 @@ if (
     confirm_sesskey()
 ) {
     // If teacher has already confirmed the action.
-    $approveselected = required_param('approveselected', PARAM_RAW);
+    $approveselected = required_param('approveselected', PARAM_SEQUENCE);
     $state = required_param('state', PARAM_INT);
     if ($confirm == md5($approveselected)) {
         // We should not change the state if state is not being changed.
@@ -83,7 +83,12 @@ if (
     }
 }
 
-$questionids = mod_studentquiz_helper_get_ids_by_raw_submit($_REQUEST);
+$questionids = [];
+if ($rawdata = data_submitted()) {
+    $questionids = mod_studentquiz_helper_get_ids_by_raw_submit((array)$rawdata);
+} else if ($singlequestionid = optional_param('approveselected', 0, PARAM_INT)) {
+    $questionids = [$singlequestionid];
+}
 if ($approveselected) {
     $selectedquestions = studentquiz_question::get_studentquiz_questions_from_question_ids($questionids, $cmid, $cm, $context);
     if (!$selectedquestions) {

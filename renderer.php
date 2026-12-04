@@ -435,7 +435,6 @@ class mod_studentquiz_renderer extends plugin_renderer_base {
 
             $changestateurl = new \moodle_url('/mod/studentquiz/changestate.php', ['courseid' => $COURSE->id,
                     'approveselected' => $question->id,
-                    'q' . $question->id => 1,
                     'sesskey' => sesskey(),
                     'returnurl' => $this->page->url,
                     'cmid' => $this->page->cm->id]);
@@ -1265,9 +1264,9 @@ EOT;
                 'class' => 'btn btn-primary form-submit me-1 mb-1',
                 'type' => 'submit',
                 'name' => 'startquiz',
-                'formmethod' => 'get',
+                'formmethod' => 'post',
                 'value' => get_string('start_quiz_button', 'studentquiz'),
-                'disabled' => true
+                'disabled' => true,
             ];
 
             if ($answeringallow) {

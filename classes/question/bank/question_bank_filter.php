@@ -115,6 +115,51 @@ class mod_studentquiz_question_bank_filter_form extends moodleform {
         }
     }
 
+    /**
+     * Get the sanitized URL query parameters for the currently submitted filter form.
+     *
+     * Uses MoodleQuickForm's defined element list to whitelist only filter form fields,
+     * flattening array-valued controls such as date selectors for use with moodle_url.
+     *
+     * @return array Flat key-value array of URL query parameters.
+     */
+    public function get_filter_url_params(): array {
+        if (!$this->is_submitted() || !$this->is_validated()) {
+            return [];
+        }
+
+        $exported = $this->_form->exportValues();
+        $submitted = $this->_form->getSubmitValues();
+        $excludedkeys = ['cmid', 'qperpage'];
+        $params = [];
+
+        foreach (array_keys($exported) as $key) {
+            if (in_array($key, $excludedkeys, true) || !array_key_exists($key, $submitted)) {
+                continue;
+            }
+            $value = $submitted[$key];
+            if ($value === null) {
+                continue;
+            }
+            if (is_array($value)) {
+                foreach ($value as $subkey => $subvalue) {
+                    if (!is_array($subvalue) && $subvalue !== null) {
+                        $params[$key . '[' . $subkey . ']'] = $subvalue;
+                    }
+                }
+            } else {
+                $params[$key] = $value;
+            }
+        }
+
+        // Moodle adds the showmore state element at render time rather than during definition().
+        if ($showmore = optional_param('mform_showmore_id_filtertab', 0, PARAM_INT)) {
+            $params['mform_showmore_id_filtertab'] = $showmore;
+        }
+
+        return $params;
+    }
+
 }
 
 /**

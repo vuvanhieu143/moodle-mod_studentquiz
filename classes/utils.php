@@ -406,19 +406,24 @@ style5 = html';
     /**
      * We hide 'All participants' option in group mode. It doesn't make sense to display question of all groups together,
      * and it makes confusing in reports. If the group = 0, NULL or an invalid group,
-     * we force to chose first available group by default.
+     * we force to choose first available group by default.
      *
-     * @param stdClass $cm Course module class.
+     * @param \stdClass $cm Course module class.
      */
     public static function set_default_group($cm) {
-        global $USER;
+        global $USER, $SESSION;
 
         $allowedgroups = groups_get_activity_allowed_groups($cm, $USER->id);
         if ($allowedgroups && !groups_get_activity_group($cm, true, $allowedgroups)) {
-            // Although the UI show that the first group is selected, the param 'group' is not set,
-            // so the groups_get_activity_group() will return wrong value. We have to set it in $_GET to prevent the
-            // problem when user go to the student quiz in the first time.
-            $_GET['group'] = reset($allowedgroups)->id;
+            // Although the UI hides 'All participants' and shows the first group as selected, the session active group
+            // defaults to 0 when no group parameter is present. Set it directly in session so subsequent calls resolve
+            // to the first allowed group without mutating superglobals or triggering redirects.
+            $groupmode = groups_get_activity_groupmode($cm);
+            $context = \context_module::instance($cm->id);
+            if (has_capability('moodle/site:accessallgroups', $context)) {
+                $groupmode = 'aag';
+            }
+            $SESSION->activegroup[$cm->course][$groupmode][$cm->groupingid] = reset($allowedgroups)->id;
         }
     }
 

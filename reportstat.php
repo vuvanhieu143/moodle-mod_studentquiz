@@ -34,6 +34,9 @@ if (!$cmid) {
 [$course, $cm] = get_course_and_cm_from_cmid($cmid, 'studentquiz');
 require_login($course, false, $cm);
 $report = new mod_studentquiz_report($course, $cm);
+if (optional_param('group', -1, PARAM_INT) === 0 && $report->get_group_id() > 0) {
+    redirect(new moodle_url('/mod/studentquiz/reportstat.php', ['cmid' => $cmid, 'group' => $report->get_group_id()]));
+}
 $context = $report->get_context();
 $renderer = $PAGE->get_renderer('mod_studentquiz', 'report');
 

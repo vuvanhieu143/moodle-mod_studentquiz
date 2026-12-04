@@ -165,6 +165,24 @@ class behat_mod_studentquiz extends behat_base {
                 return new moodle_url('/mod/studentquiz/reportrank.php',
                                       ['id' => $this->get_cm_by_studentquiz_name($identifier)->id]);
 
+            case 'View with group 0':
+                return new moodle_url(
+                    '/mod/studentquiz/view.php',
+                    ['id' => $this->get_cm_by_studentquiz_name($identifier)->id, 'group' => 0]
+                );
+
+            case 'Statistics with group 0':
+                return new moodle_url(
+                    '/mod/studentquiz/reportstat.php',
+                    ['id' => $this->get_cm_by_studentquiz_name($identifier)->id, 'group' => 0]
+                );
+
+            case 'Ranking with group 0':
+                return new moodle_url(
+                    '/mod/studentquiz/reportrank.php',
+                    ['id' => $this->get_cm_by_studentquiz_name($identifier)->id, 'group' => 0]
+                );
+
             default:
                 throw new Exception('Unrecognised studentquiz page type "' . $type . '."');
         }

@@ -124,4 +124,24 @@ final class locallib_test extends \advanced_testcase {
         $this->assertEquals(1, $DB->count_records('studentquiz_notification', ['recipientid' => $teacher3->id]));
         $this->assertEquals(0, $DB->count_records('studentquiz_notification', ['recipientid' => $teacher4->id]));
     }
+
+    /**
+     * Test extracting numeric question ids from prefixed q{id} keys in submitted form data.
+     *
+     * @covers ::mod_studentquiz_helper_get_ids_by_raw_submit
+     */
+    public function test_mod_studentquiz_helper_get_ids_by_raw_submit(): void {
+        $rawdata = [
+            'sesskey' => 'abc123',
+            'startquiz' => 'Start Quiz',
+            'q12' => '1',
+            'q345' => '1',
+            'qperpage' => '20',
+            'q12a' => '1',
+            'aq99' => '1',
+        ];
+        $this->assertEquals(['12', '345'], mod_studentquiz_helper_get_ids_by_raw_submit($rawdata));
+        $this->assertEquals([], mod_studentquiz_helper_get_ids_by_raw_submit([]));
+        $this->assertEquals([], mod_studentquiz_helper_get_ids_by_raw_submit(false));
+    }
 }

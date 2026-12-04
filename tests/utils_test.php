@@ -172,4 +172,61 @@ final class utils_test extends \advanced_testcase {
         $this->assertEquals(question_version_status::QUESTION_STATUS_READY, $newquestionversion->status);
     }
 
+    /**
+     * Test that set_default_group selects the first allowed group in session for separate and visible groups
+     * without mutating superglobals, and preserves an already chosen group.
+     *
+     * @covers \mod_studentquiz\utils::set_default_group
+     */
+    public function test_set_default_group(): void {
+        global $SESSION;
+        $this->resetAfterTest();
+
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $group1 = $generator->create_group(['courseid' => $course->id, 'name' => 'Group A']);
+        $group2 = $generator->create_group(['courseid' => $course->id, 'name' => 'Group B']);
+
+        $teacher = $generator->create_and_enrol($course, 'editingteacher');
+        $student = $generator->create_and_enrol($course, 'student');
+        $generator->create_group_member(['userid' => $student->id, 'groupid' => $group1->id]);
+        $generator->create_group_member(['userid' => $student->id, 'groupid' => $group2->id]);
+
+        // Separate groups with a teacher who has moodle/site:accessallgroups defaults to first allowed group.
+        $sqseparate = $generator->create_module('studentquiz', [
+            'course' => $course->id,
+            'groupmode' => SEPARATEGROUPS,
+        ]);
+        $cmseparate = get_coursemodule_from_id('studentquiz', $sqseparate->cmid);
+        $this->setUser($teacher);
+
+        utils::set_default_group($cmseparate);
+        $this->assertEquals($group1->id, groups_get_activity_group($cmseparate, false));
+
+        // Existing valid group selection in session must be preserved.
+        $SESSION->activegroup[$course->id]['aag'][$cmseparate->groupingid] = $group2->id;
+        utils::set_default_group($cmseparate);
+        $this->assertEquals($group2->id, groups_get_activity_group($cmseparate, false));
+
+        // Visible groups with a student defaults to first allowed group instead of all participants.
+        $sqvisible = $generator->create_module('studentquiz', [
+            'course' => $course->id,
+            'groupmode' => VISIBLEGROUPS,
+        ]);
+        $cmvisible = get_coursemodule_from_id('studentquiz', $sqvisible->cmid);
+        $this->setUser($student);
+
+        utils::set_default_group($cmvisible);
+        $this->assertEquals($group1->id, groups_get_activity_group($cmvisible, false));
+
+        // Activity with no groups mode returns false.
+        $sqnogroups = $generator->create_module('studentquiz', [
+            'course' => $course->id,
+            'groupmode' => NOGROUPS,
+        ]);
+        $cmnogroups = get_coursemodule_from_id('studentquiz', $sqnogroups->cmid);
+        utils::set_default_group($cmnogroups);
+        $this->assertFalse(groups_get_activity_group($cmnogroups, false));
+    }
+
 }

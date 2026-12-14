@@ -194,6 +194,8 @@ $PAGE->navbar->add(get_string('nav_question_no', 'studentquiz', $navinfo));
 
 utils::require_access_to_a_relevant_group($cm, $context, '', $studentquizquestion);
 
+$PAGE->activityheader->set_description('');
+
 echo $OUTPUT->header();
 
 $info = new stdClass();

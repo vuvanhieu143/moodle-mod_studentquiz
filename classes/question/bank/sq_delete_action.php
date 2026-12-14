@@ -18,9 +18,6 @@ namespace mod_studentquiz\question\bank;
 
 use mod_studentquiz\local\studentquiz_helper;
 
-if (!class_exists('\qbank_deletequestion\delete_action')) {
-    class_alias('\qbank_deletequestion\delete_action_column', '\qbank_deletequestion\delete_action');
-}
 /**
  * Represent delete action in studentquiz_bank_view.
  *

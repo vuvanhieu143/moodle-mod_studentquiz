@@ -16,10 +16,6 @@
 
 namespace mod_studentquiz\question\bank;
 
-if (!class_exists('\qbank_previewquestion\preview_action')) {
-    class_alias('\qbank_previewquestion\preview_action_column', '\qbank_previewquestion\preview_action');
-}
-
 /**
  * A action type for preview link to mod_studentquiz_preview
  *

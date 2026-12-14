@@ -17,8 +17,8 @@
 namespace mod_studentquiz;
 
 use core\dml\sql_join;
-use external_value;
-use external_single_structure;
+use core_external\external_value;
+use core_external\external_single_structure;
 use mod_studentquiz\commentarea\comment;
 use moodle_url;
 use mod_studentquiz\local\studentquiz_helper;
@@ -334,75 +334,6 @@ style5 = html';
         return true;
     }
 
-    /** @var string - Less than operator */
-    const OP_LT = "<";
-    /** @var string - equal operator */
-    const OP_E = "=";
-    /** @var string - greater than operator */
-    const OP_GT = ">";
-
-    /**
-     * Conveniently compare the current moodle version to a provided version in branch format. This function will
-     * inflate version numbers to a three digit number before comparing them. This way moodle minor versions greater
-     * than 9 can be correctly and easily compared.
-     *
-     * Examples:
-     *   utils::moodle_version_is("<", "39");
-     *   utils::moodle_version_is("<=", "310");
-     *   utils::moodle_version_is(">", "39");
-     *   utils::moodle_version_is(">=", "38");
-     *   utils::moodle_version_is("=", "41");
-     *
-     * CFG reference:
-     * $CFG->branch = "311", "310", "39", "38", ...
-     * $CFG->release = "3.11+ (Build: 20210604)", ...
-     * $CFG->version = "2021051700.04", ...
-     *
-     * @param string $operator for the comparison
-     * @param string $version to compare to
-     * @return boolean
-     */
-    public static function moodle_version_is(string $operator, string $version): bool {
-        global $CFG;
-
-        if (strlen($version) == 2) {
-            $version = $version[0]."0".$version[1];
-        }
-
-        $current = $CFG->branch;
-        if (strlen($current) == 2) {
-            $current = $current[0]."0".$current[1];
-        }
-
-        $from = intval($current);
-        $to = intval($version);
-        $ops = str_split($operator);
-
-        foreach ($ops as $op) {
-            switch ($op) {
-                case self::OP_LT:
-                    if ($from < $to) {
-                        return true;
-                    }
-                    break;
-                case self::OP_E:
-                    if ($from == $to) {
-                        return true;
-                    }
-                    break;
-                case self::OP_GT:
-                    if ($from > $to) {
-                        return true;
-                    }
-                    break;
-                default:
-                    throw new \coding_exception('invalid operator '.$op);
-            }
-        }
-
-        return false;
-    }
-
     /**
      * We hide 'All participants' option in group mode. It doesn't make sense to display question of all groups together,
      * and it makes confusing in reports. If the group = 0, NULL or an invalid group,
@@ -501,10 +432,6 @@ style5 = html';
         // If we can not found any tab, just active the first tab.
         if (!$found) {
             $tabs[0]['active'] = true;
-        }
-        if (self::moodle_version_is("<=", "42")) {
-            // Allow user to update user preference via ajax.
-            user_preference_allow_ajax_update(self::USER_PREFERENCE_QUESTION_ACTIVE_TAB, PARAM_TEXT);
         }
     }
 

@@ -449,10 +449,6 @@ class mod_studentquiz_mod_form extends moodleform_mod {
      * @return string The suffixed name.
      */
     protected function get_suffixed_name(string $fieldname): string {
-        if (utils::moodle_version_is("<=", "42")) {
-            return $fieldname;
-        }
-
         return $fieldname . $this->get_suffix();
     }
 }

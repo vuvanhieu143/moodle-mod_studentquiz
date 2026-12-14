@@ -63,15 +63,7 @@ class overview extends \core_courseformat\activityoverviewbase {
 
         $text = get_string('view');
 
-        if (
-            class_exists(button::class) &&
-            (new \ReflectionClass(button::class))->hasConstant('BODY_OUTLINE')
-        ) {
-            $bodyoutline = button::BODY_OUTLINE;
-            $buttonclass = $bodyoutline->classes();
-        } else {
-            $buttonclass = "btn btn-outline-secondary";
-        }
+        $buttonclass = button::BODY_OUTLINE->classes();
 
         $content = new action_link($url, $text, null, ['class' => $buttonclass]);
         return new overviewitem(get_string('actions'), $text, $content, text_align::CENTER);

@@ -17,10 +17,6 @@
 
 namespace mod_studentquiz\question\bank;
 
-if (!class_exists('\core_question\local\bank\question_action_base')) {
-    class_alias('\core_question\local\bank\menu_action_column_base', '\core_question\local\bank\question_action_base');
-}
-
 use moodle_url;
 
 /**

@@ -1,5 +1,16 @@
 # Change log for the StudentQuiz activity
 
+## Version 5.6.0 
+
+* Require Moodle 5.1 or later and test Moodle 5.1, 5.2, 5.3 and `main` in CI with PHP 8.2, 8.3 and 8.4.
+* Remove obsolete Moodle 4.x runtime and test compatibility paths, including the pre-4.3 question bank implementation. Keep historical database/data upgrade steps and legacy backup restoration support.
+* Use namespaced core external API classes and update calls to current Moodle APIs.
+* Improve GDPR export/context lookup performance by replacing the large multi-table context query with targeted queries for each type of user data.
+* Restrict question state changes: authors can mark their own questions Changed, Reviewable, or Delete, while users with `mod/studentquiz:changestate` can use manager states on questions by other authors. Authors still cannot delete an approved question. Validate that selected questions belong to the activity before applying changes.
+* Update question preview controls so the preview window has a clear close action, and adjust related filter/button styling and browser tests.
+* Use Moodle's course activity overview page for the StudentQuiz course index.
+* Fix duplicate activity descriptions and hide the description while answering questions (#551).
+* Rename the documentation image to match its PNG file format (#553).
 
 ## Version 5.5.0 
 

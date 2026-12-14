@@ -24,10 +24,6 @@
 
 namespace mod_studentquiz\condition;
 
-if (!class_exists('\core_question\local\bank\condition')) {
-    class_alias('\core_question\bank\search\condition', '\core_question\local\bank\condition');
-}
-
 /**
  * Conditionally modify question bank queries.
  *

@@ -9,7 +9,7 @@ Open Studentquiz
 To open a StudentQuiz go to your course.
 StudentQuiz activities are always represented with a StudentQuiz icon.
 
-.. image:: ../studentquiz.jpg
+.. image:: ../studentquiz.png
 	:align: center
 
 Click on the desired StudentQuiz activity to open it.

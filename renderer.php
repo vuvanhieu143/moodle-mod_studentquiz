@@ -26,7 +26,6 @@ use mod_studentquiz\commentarea\container;
 use mod_studentquiz\local\studentquiz_helper;
 use mod_studentquiz\utils;
 use mod_studentquiz\local\studentquiz_question;
-use mod_studentquiz\question\bank\studentquiz_bank_view_pre_43;
 use mod_studentquiz\question\bank\studentquiz_bank_view;
 
 defined('MOODLE_INTERNAL') || die();
@@ -943,35 +942,6 @@ class mod_studentquiz_renderer extends plugin_renderer_base {
     }
 
     /**
-     * Get all the required columns for StudentQuiz view.
-     *
-     * @param studentquiz_bank_view_pre_43 $view
-     * @return array
-     */
-    public function get_columns_for_question_bank_view_pre_43(studentquiz_bank_view_pre_43 $view) {
-        return [
-            new core_question\local\bank\checkbox_column($view),
-            new qbank_viewquestiontype\question_type_column($view),
-            new \mod_studentquiz\question\bank\state_column($view),
-            new \mod_studentquiz\question\bank\state_pin_column($view),
-            new \mod_studentquiz\question\bank\question_name_column($view),
-            new \mod_studentquiz\question\bank\sq_edit_action($view),
-            new \mod_studentquiz\question\bank\sq_preview_action($view),
-            new \mod_studentquiz\question\bank\sq_delete_action($view),
-            new \mod_studentquiz\question\bank\sq_hidden_action($view),
-            new \mod_studentquiz\question\bank\sq_pin_action($view),
-            new \mod_studentquiz\question\bank\sq_edit_menu_column($view),
-            new qbank_history\version_number_column($view),
-            new \mod_studentquiz\question\bank\anonym_creator_name_column($view),
-            new \mod_studentquiz\question\bank\tag_column($view),
-            new \mod_studentquiz\question\bank\attempts_column($view),
-            new \mod_studentquiz\question\bank\difficulty_level_column($view),
-            new \mod_studentquiz\question\bank\rate_column($view),
-            new \mod_studentquiz\question\bank\comment_column($view),
-        ];
-    }
-
-    /**
      * This is renderer function to support other theme to override the question form html.
      *
      * @param string $questionslist the questions list html content.
@@ -1004,11 +974,6 @@ class mod_studentquiz_overview_renderer extends mod_studentquiz_renderer {
 
         if (!optional_param('deleteselected', false, PARAM_BOOL) && !optional_param('approveselected', false, PARAM_BOOL)) {
             $contents .= $this->heading(format_string($view->get_studentquiz_name()));
-
-            if (!empty($view->get_studentquiz()->intro)) {
-                $contents .= $this->box(format_module_intro('studentquiz', $view->get_studentquiz(),
-                    $view->get_cm_id()), 'generalbox', 'intro');
-            }
 
             $contents .= groups_print_activity_menu($view->get_coursemodule(), $view->get_pageurl(), true, true);
 
@@ -1248,15 +1213,6 @@ EOT;
         $deleteurl = new \moodle_url('/question/bank/deletequestion/delete.php', ['courseid' => $COURSE->id,
             'returnurl' => $this->page->url]);
 
-        // Due to Moodle 4.3 changes.
-        // We need a filter param in moveurl.
-        $returnmoveurl = $this->page->url;
-        if ($filter) {
-            $returnmoveurl->param('filter', json_encode($filter));
-        }
-        $movetourl = new \moodle_url('/question/bank/bulkmove/move.php', ['courseid' => $COURSE->id,
-            'returnurl' => $returnmoveurl]);
-
         $changestateurl = new \moodle_url('/mod/studentquiz/changestate.php', ['courseid' => $COURSE->id,
             'returnurl' => $this->page->url]);
         if ($hasquestionincategory) {
@@ -1312,7 +1268,7 @@ EOT;
 
         if ($canmoveall) {
             $attributes = [
-                'class' => 'btn btn-secondary me-1 mb-1',
+                'class' => 'btn btn-secondary me-1 mb-1 moveto-button',
                 'type' => 'submit',
                 'name' => 'move',
                 'value' => get_string('moveto', 'question'),
@@ -1322,27 +1278,7 @@ EOT;
                 'disabled' => true,
             ];
 
-            $ismoodle50plus = utils::moodle_version_is('>=', '50');
-
-            if ($ismoodle50plus) {
-                $attributes['class'] .= ' moveto-button';
-            } else {
-                $attributes += [
-                    'formaction' => $movetourl,
-                    'form' => 'questionsubmit',
-                    'formmethod' => 'post',
-                ];
-            }
-
             $output .= html_writer::empty_tag('input', $attributes);
-
-            if (!$ismoodle50plus) {
-                ob_start();
-                \qbank_managecategories\helper::question_category_select_menu($addcontexts, false, 0,
-                    "{$category->id},{$category->contextid}");
-                $output .= ob_get_contents();
-                ob_end_clean();
-            }
         }
 
         if (!empty($message)) {
@@ -2262,7 +2198,14 @@ class mod_studentquiz_ranking_renderer extends mod_studentquiz_renderer {
         }
         $rankingresultset->close();
         $data = $this->render_table_data($celldata, $rowstyle);
-        return $this->render_table($data, $size, $align, $head, $caption, 'generaltable rankingtable table table-striped table-hover table-reboot');
+        return $this->render_table(
+            $data,
+            $size,
+            $align,
+            $head,
+            $caption,
+            'generaltable rankingtable table table-striped table-hover table-reboot'
+        );
     }
 }
 

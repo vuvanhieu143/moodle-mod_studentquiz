@@ -24,10 +24,6 @@ jobs:
           - 3306:3306
         options: --health-cmd="mysqladmin ping" --health-interval 10s --health-timeout 5s --health-retries 3
 
-    # PHP Compatibility Matrix Moodle             End of life
-    # Moodle 4.0: php7.3, php7.4, php8.0 (exp)      Nov 2023
-    # earlier versions of Moodle and php are not included, as support was dropped
-
     strategy:
       fail-fast: false
       matrix:
@@ -36,9 +32,9 @@ jobs:
         # - each moodle version at least once
         # - each database at least once
         include:
-          - {php: '8.2', moodle-branch: MOODLE_405_STABLE, database: mariadb}
-          - {php: '8.3', moodle-branch: MOODLE_500_STABLE, database: mariadb}
-          - {php: '8.4', moodle-branch: MOODLE_501_STABLE, database: pgsql}
+          - {php: '8.2', moodle-branch: MOODLE_501_STABLE, database: mariadb}
+          - {php: '8.3', moodle-branch: MOODLE_502_STABLE, database: mariadb}
+          - {php: '8.4', moodle-branch: MOODLE_503_STABLE, database: pgsql}
           - {php: '8.4', moodle-branch: main, database: pgsql}
     steps:
       - name: Check out repository code
@@ -108,6 +104,7 @@ jobs:
         run: moodle-plugin-ci phpunit
 
       - name: Behat features
+        id: behat
         if: ${{ !cancelled() }}
         run: moodle-plugin-ci behat --profile chrome
 

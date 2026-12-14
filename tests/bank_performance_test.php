@@ -17,7 +17,6 @@
 namespace mod_studentquiz;
 
 use mod_studentquiz\question\bank\studentquiz_bank_view;
-use mod_studentquiz\question\bank\studentquiz_bank_view_pre_43;
 
 defined('MOODLE_INTERNAL') || die();
 
@@ -85,17 +84,15 @@ final class bank_performance_test extends \advanced_testcase {
         );
 
         $report = new mod_studentquiz_report($result['course'], $result['cm']);
-        if (utils::moodle_version_is("<=", "42")) {
-            $questionbank = new studentquiz_bank_view_pre_43(
-                new \core_question\local\bank\question_edit_contexts(\context_module::instance($result['cm']->id)),
-                new moodle_url('/mod/studentquiz/view.php', array('cmid' => $result['cm']->id)),
-                $result['course'], $result['cm'], $result['studentquiz'], $pagevars, $report);
-        } else {
-            $questionbank = new studentquiz_bank_view(
-                new \core_question\local\bank\question_edit_contexts(\context_module::instance($result['cm']->id)),
-                new moodle_url('/mod/studentquiz/view.php', array('cmid' => $result['cm']->id)),
-                $result['course'], $result['cm'], $result['studentquiz'], $pagevars, $report);
-        }
+        $questionbank = new studentquiz_bank_view(
+            new \core_question\local\bank\question_edit_contexts(\context_module::instance($result['cm']->id)),
+            new moodle_url('/mod/studentquiz/view.php', ['cmid' => $result['cm']->id]),
+            $result['course'],
+            $result['cm'],
+            $result['studentquiz'],
+            $pagevars,
+            $report,
+        );
         return $questionbank;
     }
 

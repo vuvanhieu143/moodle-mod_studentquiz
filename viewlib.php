@@ -151,27 +151,15 @@ class mod_studentquiz_view {
         $this->pageurl = new moodle_url($thispageurl);
         $this->qbpagevar = $pagevars;
 
-        if (utils::moodle_version_is("<=", "42")) {
-            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view_pre_43(
-                $contexts,
-                $thispageurl,
-                $this->course,
-                $this->cm,
-                $this->studentquiz,
-                $pagevars,
-                $this->report
-            );
-        } else {
-            $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view(
-                $contexts,
-                $thispageurl,
-                $this->course,
-                $this->cm,
-                $this->studentquiz,
-                $pagevars,
-                $this->report
-            );
-        }
+        $this->questionbank = new \mod_studentquiz\question\bank\studentquiz_bank_view(
+            $contexts,
+            $thispageurl,
+            $this->course,
+            $this->cm,
+            $this->studentquiz,
+            $pagevars,
+            $this->report,
+        );
 
         // Trigger notification if user got returned from the question edit form.
         // TODO: Shouldn't this be somewhere outside of load_questionbank(), as this is clearly not relevant for showing the

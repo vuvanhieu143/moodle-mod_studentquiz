@@ -2,8 +2,8 @@
 
 [![Latest Release](https://img.shields.io/github/v/release/studentquiz/moodle-mod_studentquiz?sort=semver&color=orange)](https://github.com/studentquiz/moodle-mod_studentquiz/releases)
 [![Moodle Plugin CI](https://github.com/studentquiz/moodle-mod_studentquiz/actions/workflows/moodle-plugin-ci.yml/badge.svg)](https://github.com/studentquiz/moodle-mod_studentquiz/actions/workflows/moodle-plugin-ci.yml)
-[![PHP Support](https://img.shields.io/badge/php-8.1--8.4-blue)](https://github.com/studentquiz/moodle-mod_studentquiz/actions)
-[![Moodle Support](https://img.shields.io/badge/Moodle-4.4--5.2-orange)](https://github.com/studentquiz/moodle-mod_studentquiz/actions)
+[![PHP Support](https://img.shields.io/badge/php-8.2--8.4-blue)](https://github.com/studentquiz/moodle-mod_studentquiz/actions)
+[![Moodle Support](https://img.shields.io/badge/Moodle-5.1--5.3%20%2B%20main-orange)](https://github.com/studentquiz/moodle-mod_studentquiz/actions)
 [![License GPL-3.0](https://img.shields.io/github/license/studentquiz/moodle-mod_studentquiz?color=lightgrey)](https://github.com/studentquiz/moodle-mod_studentquiz/blob/master/LICENSE)
 [![GitHub contributors](https://img.shields.io/github/contributors/studentquiz/moodle-mod_studentquiz)](https://github.com/studentquiz/moodle-mod_studentquiz/graphs/contributors)
 
@@ -44,17 +44,20 @@ You can find manuals for each role in the [manuals website](https://docs.moodle.
 
 ## Compatibility
 
-Supported and tested with:
+Supported versions covered by CI:
 
-- Moodle 4.3 and 4.4 - if you need a version compatible with earlier versions of Moodle, look on the
-  (MOODLE_3X_STABLE branch)[https://github.com/studentquiz/moodle-mod_studentquiz/tree/MOODLE_3X_STABLE]
-- PHP 8.1 and 8.2
+- Moodle 5.1, 5.2, 5.3 and the Moodle development branch (`main`).
+- PHP 8.2, 8.3 and 8.4 (subject to the requirements of each Moodle branch).
 - Databases: MySQL, MariaDB, PostgreSQL, SQL Server 2017 (experimental)
 - Browsers: Firefox, Chrome, Safari, Edge
 
 Refer to the Moodle release notes for the minimum requirements for PHP and the databases. Other modern browsers should
 be compatible too, it's just not tested or developed against them explicitly.
 SQL Server support is only experimental, as we have [no environment to run automated tests on it yet](https://github.com/moodlehq/moodle-plugin-ci/issues/92). It can break on any minor update and we rely on feedback and input from the community.
+
+Moodle 4.x is no longer supported by this version; use an older StudentQuiz release for those sites.
+Historical database and data upgrade steps are retained so existing StudentQuiz installations can be upgraded
+after upgrading Moodle to a supported version.
 
 ## Contributing
 

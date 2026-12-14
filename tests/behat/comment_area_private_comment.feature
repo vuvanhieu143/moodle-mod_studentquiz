@@ -2,9 +2,7 @@
 Feature: As a user I can add private comment and view private comment in my own question.
 
   Background:
-    # 'I set the field' doesn't work on Moodle <= 35
-    Given I make sure the current Moodle branch is greater or equal "36"
-    And the following "users" exist:
+    Given the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher1 | The       | Teacher  | teacher1@example.com |
       | student1 | Student   | One      | student1@example.com |

@@ -18,9 +18,6 @@ namespace mod_studentquiz\question\bank;
 
 use mod_studentquiz\local\studentquiz_helper;
 
-if (!class_exists('\qbank_editquestion\edit_action')) {
-    class_alias('\qbank_editquestion\edit_action_column', '\qbank_editquestion\edit_action');
-}
 /**
  * Represent edit action in studentquiz_bank_view
  *

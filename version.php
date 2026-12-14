@@ -24,8 +24,8 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026030600;
-$plugin->requires = 2024042200; // Version MOODLE_4.4.
+$plugin->version = 2026120700;
+$plugin->requires = 2025100600; // Moodle 5.1.
 $plugin->component = 'mod_studentquiz';
 $plugin->maturity = MATURITY_STABLE;
-$plugin->release = 'v5.5.0';
+$plugin->release = 'v5.6.0';

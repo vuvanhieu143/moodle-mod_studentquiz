@@ -5,8 +5,7 @@ Feature: Bulk move questions in StudentQuiz
   I want to move questions from the StudentQuiz private bank to any shared question bank I have access to
 
   Background:
-    Given I make sure the current Moodle branch is greater or equal "50"
-    And the following "users" exist:
+    Given the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher1 | Teacher   | 1        | teacher1@example.com |
       | student1 | Student   | 1        | student1@example.com |

@@ -77,21 +77,6 @@ class behat_mod_studentquiz extends behat_base {
     }
 
     /**
-     * Behat function to check moodle branch is greater or equal provided value
-     *
-     * @Given I make sure the current Moodle branch is greater or equal ":version"
-     *
-     * @param int $version
-     */
-    public function i_check_moodle_version($version) {
-        global $CFG;
-
-        if (utils::moodle_version_is("<", $version)) {
-            throw new \Moodle\BehatExtension\Exception\SkippedException();
-        }
-    }
-
-    /**
      * Enter the text into the editor, this step will trigger trusted event.
      *
      * @Given I enter the text ":value" into the ":fieldlocator" editor

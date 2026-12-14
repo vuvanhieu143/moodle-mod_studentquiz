@@ -5,9 +5,7 @@ Feature: Create comment as an user
   I need to be able to create comment
 
   Background:
-    # 'I set the field' doesn't work on Moodle <= 35
-    Given I make sure the current Moodle branch is greater or equal "36"
-    And the following "users" exist:
+    Given the following "users" exist:
       | username | firstname | lastname | email                |
       | teacher  | The       | Teacher  | teacher1@example.com |
       | student1 | Student   | One      | student1@example.com |

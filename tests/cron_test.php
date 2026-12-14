@@ -360,10 +360,6 @@ final class cron_test extends \advanced_testcase {
      *
      */
     private function cron_setup_user(): void {
-        if (class_exists('\core\cron')) {
-            \core\cron::setup_user();
-        } else {
-            cron_setup_user();
-        }
+        \core\cron::setup_user();
     }
 }

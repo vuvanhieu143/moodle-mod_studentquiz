@@ -39,22 +39,18 @@ class sq_edit_menu_column extends edit_menu_column {
      */
     protected function display_content($question, $rowclasses): void {
         global $OUTPUT;
-        if (method_exists($this->qbank, 'get_question_actions')) {
-            $actions = $this->qbank->get_question_actions();
+        $actions = $this->qbank->get_question_actions();
 
-            $menu = new \action_menu();
-            $menu->set_menu_trigger(get_string('edit'));
-            foreach ($actions as $action) {
-                $action = $action->get_action_menu_link($question);
-                if ($action) {
-                    $menu->add($action);
-                }
+        $menu = new \action_menu();
+        $menu->set_menu_trigger(get_string('edit'));
+        foreach ($actions as $action) {
+            $action = $action->get_action_menu_link($question);
+            if ($action) {
+                $menu->add($action);
             }
-
-            echo $OUTPUT->render($menu);
-        } else {
-            parent::display_content($question, $rowclasses);
         }
+
+        echo $OUTPUT->render($menu);
     }
 
     /**

@@ -26,9 +26,7 @@ Feature: Quizzes can be startet
 
   @javascript
   Scenario: A student can start a quiz on a fresh new activity and can follow the rating rules
-    # 'Then I should see ... in the ".qno" "css_element"' doesn't work on Moodle <= 35
-    Given I make sure the current Moodle branch is greater or equal "36"
-    And the following "users" exist:
+    Given the following "users" exist:
       | username | firstname | lastname | email                |
       | student1 | Sam1      | Student1 | student1@example.com |
     And the following "courses" exist:
@@ -38,10 +36,12 @@ Feature: Quizzes can be startet
       | user     | course | role    |
       | student1 | C1     | student |
     And the following "activities" exist:
-      | activity    | name          | intro              | course | idnumber     | forcerating | publishnewquestion |
-      | studentquiz | StudentQuiz 1 | Quiz 1 description | C1     | studentquiz1 | 1           | 1                  |
+      | activity    | name          | intro                     | course | idnumber     | forcerating | publishnewquestion |
+      | studentquiz | StudentQuiz 1 | <p>Quiz 1 description</p> | C1     | studentquiz1 | 1           | 1                  |
     When I am on the "StudentQuiz 1" "mod_studentquiz > View" page logged in as "student1"
     Then I should see "Create new question"
+    And I should see "Quiz 1 description"
+    And "(//p[normalize-space(.)='Quiz 1 description'])[2]" "xpath_element" should not exist
 
     And I click on "Create new question" "button"
     And I set the field "item_qtype_truefalse" to "1"
@@ -73,6 +73,7 @@ Feature: Quizzes can be startet
     #And I wait "5" seconds
     #And I change window size to "medium"
     And I click on "Start Quiz" "button"
+    And I should not see "Quiz 1 description"
     # QUESTION 1 mainly
     #Then I should see "Can next?"
     And I should see "1" in the ".qno" "css_element"
@@ -85,6 +86,7 @@ Feature: Quizzes can be startet
     # Must rate before go next
     And I set the field "True" to "1"
     And I press "Check"
+    And I should not see "Quiz 1 description"
     And "Next" "button" should exist
     And I click on "Next" "button"
     And I should see "Please rate"

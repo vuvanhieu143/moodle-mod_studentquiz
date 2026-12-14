@@ -40,8 +40,7 @@ Feature: Testing overview integration in studentquiz activity
 
   @javascript
   Scenario: The studentquiz activity overview report should generate log events
-    Given the site is running Moodle version 5.0 or higher
-    And I am on the "Course 1" "course > activities > studentquiz" page logged in as "teacher1"
+    Given I am on the "Course 1" "course > activities > studentquiz" page logged in as "teacher1"
     When I am on the "Course 1" "course" page logged in as "teacher1"
     And I navigate to "Reports" in current page administration
     And I click on "Logs" "link"
@@ -51,8 +50,8 @@ Feature: Testing overview integration in studentquiz activity
 
   @javascript
   Scenario: The studentquiz activity index redirect to the activities overview
-    Given the site is running Moodle version 5.0 or higher
-    When I am on the "C1" "course > activities > studentquiz" page logged in as "admin"
+    Given I log in as "admin"
+    When I am on the "C1" "course > activities > studentquiz" page
     Then I should see "Name" in the "studentquiz_overview_collapsible" "region"
     And I should see "Submissions from" in the "studentquiz_overview_collapsible" "region"
     And I should see "Submissions until" in the "studentquiz_overview_collapsible" "region"

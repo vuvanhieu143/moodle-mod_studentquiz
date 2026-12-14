@@ -39,8 +39,6 @@ final class permissions_test extends \advanced_testcase {
      * @return array
      */
     public static function ensure_permissions_are_right_testcases(): array {
-        // MDL-84576 add moodle/question:useall by default to non-editing teacher role in M5.0+.
-        $added = utils::moodle_version_is("<", "500") ? true : false;
         return [
             'default student role' => [
                 'student',
@@ -55,10 +53,8 @@ final class permissions_test extends \advanced_testcase {
                 [],
                 [],
                 [],
-                $added ? ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
-                    '+moodle/question:useall', '+moodle/question:viewall'] :
-                    ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
-                        '+moodle/question:viewall'],
+                ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
+                    '+moodle/question:viewall'],
             ],
             'default editing teacher role' => [
                 'editingteacher',
@@ -80,23 +76,17 @@ final class permissions_test extends \advanced_testcase {
                 [],
                 [],
                 ['+mod/studentquiz:canselfratecomment', '+moodle/site:accessallgroups'],
-                $added ? ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
-                    '+moodle/question:useall', '+moodle/question:viewall',
-                    '+mod/studentquiz:canselfratecomment', '+moodle/site:accessallgroups'] :
-                    ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
-                        '+moodle/question:viewall', '+mod/studentquiz:canselfratecomment',
-                        '+moodle/site:accessallgroups'],
+                ['+moodle/question:add', '+moodle/question:editmine', '+moodle/question:tagmine',
+                    '+moodle/question:viewall', '+mod/studentquiz:canselfratecomment',
+                    '+moodle/site:accessallgroups'],
             ],
             'non-editing teacher with added manage' => [
                 'teacher',
                 [],
                 ['+mod/studentquiz:manage'],
                 [],
-                $added ? ['+moodle/question:add', '+moodle/question:editall',
-                    '+moodle/question:tagmine', '+moodle/question:useall', '+moodle/question:viewall'] :
-                    ['+moodle/question:add', '+moodle/question:editall',
-                        '+moodle/question:tagmine', '+moodle/question:viewall']
-                ,
+                ['+moodle/question:add', '+moodle/question:editall',
+                    '+moodle/question:tagmine', '+moodle/question:viewall'],
             ],
             'non-editing teacher role set back to default after capabilities were assigned in the past' => [
                 'teacher',
